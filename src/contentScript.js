@@ -1,5 +1,6 @@
 import { parseGameState } from "./parser.js";
 import { scorePlayer } from "./scoring.js";
+import { createOverlay } from "./overlay.js";
 
 /**
  * @typedef {import('./scoring.js').PlayerState} PlayerState
@@ -16,6 +17,8 @@ import { scorePlayer } from "./scoring.js";
   let domObserver = null;
   /** @type {number|null} */
   let debounceTimeout = null;
+  /** @type {any} */
+  let overlay = null;
 
   /**
    * Safe injection of the page bridge.
@@ -43,7 +46,7 @@ import { scorePlayer } from "./scoring.js";
   }
 
   /**
-   * Recalculates and logs/updates scores for all players.
+   * Recalculates and updates scores for all players in the overlay UI.
    */
   function calculateScores() {
     const gamedatas = latestPayload?.gamedatas;
@@ -51,13 +54,22 @@ import { scorePlayer } from "./scoring.js";
       return;
     }
 
+    // Initialize HUD overlay if not already done
+    if (!overlay) {
+      overlay = createOverlay();
+    }
+
     try {
       // 1. Run the DOM-first state parser
       const parsedState = parseGameState(gamedatas);
       
-      // 2. Compute scores for all players
+      // 2. Fetch Board Side override from settings
+      const sideSetting = localStorage.getItem("harmonies-score-boardside") || "auto";
+      const finalSide = sideSetting === "auto" ? parsedState.boardSide : /** @type {any} */ (sideSetting);
+
+      // 3. Compute scores for all players
       const results = parsedState.players.map(player => {
-        const breakdown = scorePlayer(player, parsedState.boardSide);
+        const breakdown = scorePlayer(player, finalSide);
         return {
           playerId: player.playerId,
           name: player.name,
@@ -65,13 +77,9 @@ import { scorePlayer } from "./scoring.js";
         };
       });
 
-      // 3. Log results to console (ready for UI linking)
-      console.log("[HarmoniesScore] Updated Scores:", results);
+      // 4. Update the HUD overlay UI
+      overlay.updateScores(results);
 
-      // (Placeholder for UI integration)
-      if (window.HarmoniesOverlay && typeof window.HarmoniesOverlay.updateScores === "function") {
-        window.HarmoniesOverlay.updateScores(results, parsedState.boardSide);
-      }
     } catch (error) {
       console.error("[HarmoniesScore] Calculation failed:", error);
     }
@@ -149,6 +157,11 @@ import { scorePlayer } from "./scoring.js";
       setupDomObserver();
     }
     
+    triggerCalculation();
+  });
+
+  // Listen to HUD settings change triggers to recalculate immediately
+  window.addEventListener("harmonies-hud-settings-changed", () => {
     triggerCalculation();
   });
 

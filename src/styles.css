@@ -1,0 +1,332 @@
+@import url('https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Outfit:wght@300;400;600;700&display=swap');
+
+:root {
+  --color-tree-bg: #c9e2a3;
+  --color-tree-text: #2f4e0c;
+  --color-mountain-bg: #cfd9df;
+  --color-mountain-text: #37474f;
+  --color-field-bg: #fce38a;
+  --color-field-text: #6b5005;
+  --color-building-bg: #f3a696;
+  --color-building-text: #691d10;
+  --color-water-bg: #90d3e2;
+  --color-water-text: #0e4c5a;
+}
+
+/* Main HUD Container */
+.harmonies-hud-container {
+  position: fixed;
+  z-index: 999999;
+  background-color: #f4e8d1;
+  border: 2px solid #bba585;
+  border-radius: 12px;
+  font-family: 'Outfit', sans-serif;
+  color: #3e2715;
+  box-shadow: 0 8px 24px rgba(62, 39, 21, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: auto;
+  height: auto;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.harmonies-hud-container.hud-collapsed {
+  height: 38px !important;
+  width: 140px !important;
+}
+
+/* Header */
+.harmonies-hud-header {
+  background-color: #e8dbbe;
+  border-bottom: 1px solid #bba585;
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: move;
+  user-select: none;
+  height: 34px;
+}
+
+.harmonies-hud-title {
+  font-family: 'Architects Daughter', cursive;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+
+.harmonies-hud-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.hud-action-btn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  color: #6e5643;
+  padding: 2px 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-action-btn:hover {
+  background-color: rgba(110, 86, 67, 0.12);
+  color: #3e2715;
+}
+
+/* Body */
+.harmonies-hud-body {
+  padding: 4px;
+  display: flex;
+  overflow-y: auto;
+  max-height: calc(90vh - 40px);
+  scrollbar-width: thin;
+  scrollbar-color: #bba585 #f4e8d1;
+}
+
+.hud-collapsed .harmonies-hud-body {
+  display: none !important;
+}
+
+/* Player score card */
+.player-card-hud {
+  background-color: rgba(250, 246, 238, 0.45);
+  border: 1px solid rgba(187, 165, 133, 0.35);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: 3px;
+  display: flex;
+  flex-direction: column;
+  min-width: 130px;
+  max-width: 160px;
+}
+
+.player-card-hud.total {
+  min-width: 120px;
+}
+
+.player-header-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 24px;
+}
+
+.player-name-hud {
+  font-family: 'Architects Daughter', cursive;
+  font-size: 13px;
+  font-weight: 700;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-total-hud {
+  font-family: 'Architects Daughter', cursive;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Summary Row */
+.player-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #6e5643;
+  margin-top: 4px;
+  border-top: 1px dashed rgba(110, 86, 67, 0.15);
+  padding-top: 4px;
+}
+
+.player-summary-row strong {
+  font-family: 'Architects Daughter', cursive;
+  font-size: 12px;
+  color: #3e2715;
+}
+
+/* Detail Grid */
+.player-detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  border-top: 1px dashed rgba(110, 86, 67, 0.15);
+  padding-top: 6px;
+}
+
+.detail-row-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+}
+
+.icon-label-hud {
+  display: flex;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.svg-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* Splatter points badge */
+.blob-badge-hud {
+  width: 26px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Architects Daughter', cursive;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 39% 61% 42% 58% / 50% 41% 59% 50%;
+  box-shadow: 0 1px 3px rgba(62, 39, 21, 0.1);
+}
+
+.tree-icon { color: var(--color-tree-text); }
+.mountain-icon { color: var(--color-mountain-text); }
+.field-icon { color: var(--color-field-text); }
+.building-icon { color: var(--color-building-text); }
+.water-icon { color: var(--color-water-text); }
+
+/* Card Bubbles list */
+.player-cards-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 6px;
+  border-top: 1px dashed rgba(110, 86, 67, 0.15);
+  padding-top: 6px;
+}
+
+.card-badge-hud {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background-color: #ebdcb9;
+  border: 1px solid rgba(110, 86, 67, 0.25);
+  border-radius: 4px;
+  padding: 1px 3px;
+  height: 18px;
+  font-family: 'Architects Daughter', cursive;
+  font-size: 10px;
+  font-weight: 700;
+  color: #3e2715;
+}
+
+.card-badge-hud.spirit {
+  background-color: #e8d0f5;
+  border-color: #b388ff;
+  color: #4a148c;
+}
+
+.card-score-num {
+  margin-left: 1px;
+}
+
+/* Settings Drawer */
+.harmonies-hud-settings {
+  background-color: #e8dbbe;
+  border-top: 1px solid #bba585;
+  padding: 8px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-header {
+  font-weight: 700;
+  border-bottom: 1px solid rgba(110, 86, 67, 0.2);
+  padding-bottom: 2px;
+  color: #6e5643;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 20px;
+}
+
+.settings-row label {
+  font-weight: 600;
+  color: #554133;
+}
+
+.settings-row select {
+  background-color: #faf6ee;
+  border: 1px solid #bba585;
+  color: #3e2715;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-family: inherit;
+  font-size: 10px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Custom Styled Range Input */
+.settings-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #ebdcb9;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  width: 75px;
+}
+
+.settings-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #6e5643;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.settings-row input[type="range"]::-moz-range-thumb {
+  background: #6e5643;
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Drag Handle / Resizer */
+.harmonies-hud-resizer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  cursor: se-resize;
+  background: linear-gradient(135deg, transparent 50%, #bba585 50%);
+  z-index: 1000;
+}
+
+.hud-collapsed .harmonies-hud-resizer,
+.hud-collapsed .harmonies-hud-settings {
+  display: none !important;
+}
+
+/* Utility classes */
+.hidden {
+  display: none !important;
+}

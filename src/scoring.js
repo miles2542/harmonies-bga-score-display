@@ -405,9 +405,10 @@ function scoreWater(player, boardSide) {
 /**
  * Scores drafted/completed animal cards based on cubes placed.
  * @param {PlayerState} player
+ * @param {any[]} cardScoresList
  * @returns {number}
  */
-function scoreAnimals(player) {
+function scoreAnimals(player, cardScoresList) {
   let score = 0;
   const cards = [...(player.activeCards || []), ...(player.completedCards || [])];
   for (const card of cards) {
@@ -415,9 +416,17 @@ function scoreAnimals(player) {
     if (def && !def.isSpirit) {
       const total = def.pointLocations.length;
       const settled = Math.max(0, total - (card.remainingCubes || 0));
+      let cardScore = 0;
       if (settled > 0) {
-        score += def.pointLocations[settled - 1];
+        cardScore = def.pointLocations[settled - 1];
       }
+      score += cardScore;
+      cardScoresList.push({
+        cardId: card.cardId,
+        typeArg: card.typeArg,
+        score: cardScore,
+        isSpirit: false
+      });
     }
   }
   return score;
@@ -520,15 +529,26 @@ export function scoreSpiritLogic(player, typeArg) {
 /**
  * Scores completed spirit cards (0 cubes remaining).
  * @param {PlayerState} player
+ * @param {any[]} cardScoresList
  * @returns {number}
  */
-function scoreSpirits(player) {
+function scoreSpirits(player, cardScoresList) {
   let score = 0;
   const cards = [...(player.activeCards || []), ...(player.completedCards || [])];
   for (const card of cards) {
     const def = CARD_CATALOG[card.typeArg];
-    if (def && def.isSpirit && (card.remainingCubes || 0) === 0) {
-      score += scoreSpiritLogic(player, card.typeArg);
+    if (def && def.isSpirit) {
+      let cardScore = 0;
+      if ((card.remainingCubes || 0) === 0) {
+        cardScore = scoreSpiritLogic(player, card.typeArg);
+      }
+      score += cardScore;
+      cardScoresList.push({
+        cardId: card.cardId,
+        typeArg: card.typeArg,
+        score: cardScore,
+        isSpirit: true
+      });
     }
   }
   return score;
@@ -539,7 +559,7 @@ function scoreSpirits(player) {
  * Matches Rust score_player function.
  * @param {PlayerState} player
  * @param {"sideA" | "sideB"} boardSide
- * @returns {ScoreBreakdown}
+ * @returns {any}
  */
 export function scorePlayer(player, boardSide = "sideA") {
   const cellsByCoord = new Map();
@@ -547,13 +567,14 @@ export function scorePlayer(player, boardSide = "sideA") {
     cellsByCoord.set(`${cell.coord.col},${cell.coord.row}`, cell);
   }
 
+  const cardScores = [];
   const trees = scoreTrees(player);
   const mountains = scoreMountains(player, cellsByCoord);
   const fields = scoreFields(player);
   const buildings = scoreBuildings(player, cellsByCoord);
   const water = scoreWater(player, boardSide);
-  const animals = scoreAnimals(player);
-  const spirits = scoreSpirits(player);
+  const animals = scoreAnimals(player, cardScores);
+  const spirits = scoreSpirits(player, cardScores);
 
   return {
     trees,
@@ -563,6 +584,7 @@ export function scorePlayer(player, boardSide = "sideA") {
     water,
     animals,
     spirits,
+    cardScores,
     total: trees + mountains + fields + buildings + water + animals + spirits
   };
 }
