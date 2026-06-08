@@ -1,0 +1,19 @@
+{
+  "name": "harmonies-bga-score-display",
+  "version": "0.1.0",
+  "description": "Real-time points calculator & display panel Firefox extension for BGA Harmonies",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/contentScript.js --bundle --outfile=dist/contentScript.js && esbuild src/pageBridge.js --bundle --outfile=dist/pageBridge.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "packageManager": "pnpm@10.31.0",
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "vitest": "^4.1.8"
+  }
+}

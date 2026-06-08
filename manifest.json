@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Harmonies Score Display",
+  "version": "0.1.0",
+  "description": "Real-time points calculator & display panel for BGA Harmonies.",
+  "content_scripts": [
+    {
+      "matches": ["https://boardgamearena.com/*", "https://*.boardgamearena.com/*"],
+      "js": ["dist/contentScript.js"],
+      "css": ["src/styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["dist/pageBridge.js"],
+      "matches": ["https://boardgamearena.com/*", "https://*.boardgamearena.com/*"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "harmonies-bga-score-display@local"
+    }
+  }
+}
