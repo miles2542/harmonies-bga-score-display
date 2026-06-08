@@ -28,56 +28,49 @@
   overflow: hidden;
   width: auto;
   height: auto;
-  max-width: 90vw;
-  max-height: 90vh;
 }
 
 .harmonies-hud-container.hud-collapsed {
-  height: 38px !important;
-  width: 140px !important;
+  height: 28px !important;
+  width: 75px !important;
+  transform: none !important;
 }
 
-/* Header */
+/* Thin Header (no title text, just icons) */
 .harmonies-hud-header {
   background-color: #e8dbbe;
   border-bottom: 1px solid #bba585;
-  padding: 6px 10px;
+  padding: 4px 6px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   cursor: move;
   user-select: none;
-  height: 34px;
-}
-
-.harmonies-hud-title {
-  font-family: 'Architects Daughter', cursive;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.2px;
+  height: 24px;
 }
 
 .harmonies-hud-actions {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   align-items: center;
 }
 
 .hud-action-btn {
   background: none;
   border: none;
-  font-size: 12px;
   cursor: pointer;
   color: #6e5643;
-  padding: 2px 4px;
+  padding: 2px;
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 18px;
+  height: 18px;
 }
 
 .hud-action-btn:hover {
-  background-color: rgba(110, 86, 67, 0.12);
+  background-color: rgba(110, 86, 67, 0.15);
   color: #3e2715;
 }
 
@@ -85,10 +78,7 @@
 .harmonies-hud-body {
   padding: 4px;
   display: flex;
-  overflow-y: auto;
-  max-height: calc(90vh - 40px);
-  scrollbar-width: thin;
-  scrollbar-color: #bba585 #f4e8d1;
+  overflow: hidden;
 }
 
 .hud-collapsed .harmonies-hud-body {
@@ -104,137 +94,203 @@
   margin: 3px;
   display: flex;
   flex-direction: column;
-  min-width: 130px;
-  max-width: 160px;
+  min-width: 96px;
+  max-width: 110px;
 }
 
 .player-card-hud.total {
-  min-width: 120px;
+  min-width: 110px;
 }
 
 .player-header-hud {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 24px;
+  height: 28px;
+  width: 100%;
 }
 
 .player-name-hud {
   font-family: 'Architects Daughter', cursive;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
-  max-width: 90px;
+  flex: 1;
+  min-width: 0;
+  margin-right: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Extra prominent Grand Total */
 .player-total-hud {
   font-family: 'Architects Daughter', cursive;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
+  color: #3e2715;
+  text-shadow: 1px 1px 0px rgba(255,255,255,0.8);
+  flex-shrink: 0;
 }
 
-/* Summary Row */
+/* Summary Row (T / C Pill-styling for high legibility) */
 .player-summary-row {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
   color: #6e5643;
   margin-top: 4px;
-  border-top: 1px dashed rgba(110, 86, 67, 0.15);
-  padding-top: 4px;
+  padding-bottom: 2px;
 }
 
-.player-summary-row strong {
-  font-family: 'Architects Daughter', cursive;
+.summary-item-hud {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: rgba(110, 86, 67, 0.08);
+  border: 1px solid rgba(110, 86, 67, 0.15);
   font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.summary-item-hud strong {
+  font-family: 'Architects Daughter', cursive;
+  font-size: 13px;
   color: #3e2715;
 }
 
-/* Detail Grid */
+/* Detail Grid (Flex Column of Rows) */
 .player-detail-grid {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  margin-top: 6px;
+  margin-top: 4px;
   border-top: 1px dashed rgba(110, 86, 67, 0.15);
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
-.detail-row-hud {
+/* Symmetrical row item housing left (terrain) and right (card) */
+.player-row-item-hud {
   display: flex;
-  align-items: center;
+  gap: 8px;
   justify-content: space-between;
-  height: 22px;
+  align-items: center;
 }
 
-.icon-label-hud {
+/* Left Side: Terrain splatter cell */
+.terrain-cell-hud {
+  position: relative;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
-  width: 16px;
-  height: 16px;
+  justify-content: center;
 }
 
-.svg-icon {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
-
-/* Splatter points badge */
-.blob-badge-hud {
-  width: 26px;
-  height: 22px;
+/* Splatter core (Bigger with larger text) */
+.terrain-splatter-hud {
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Architects Daughter', cursive;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  border-radius: 39% 61% 42% 58% / 50% 41% 59% 50%;
-  box-shadow: 0 1px 3px rgba(62, 39, 21, 0.1);
+  border-radius: 38% 62% 40% 60% / 50% 40% 60% 50%;
+  margin-top: 2px;
+  margin-left: 2px;
+  box-shadow: 0 1px 3px rgba(62, 39, 21, 0.12);
 }
 
-.tree-icon { color: var(--color-tree-text); }
-.mountain-icon { color: var(--color-mountain-text); }
-.field-icon { color: var(--color-field-text); }
-.building-icon { color: var(--color-building-text); }
-.water-icon { color: var(--color-water-text); }
-
-/* Card Bubbles list */
-.player-cards-bubbles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 6px;
-  border-top: 1px dashed rgba(110, 86, 67, 0.15);
-  padding-top: 6px;
-}
-
-.card-badge-hud {
+/* Small overlapping icon badge */
+.terrain-badge-icon {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  background-color: #faf6ee;
+  border: 1px solid rgba(110, 86, 67, 0.35);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
   display: flex;
   align-items: center;
-  gap: 2px;
-  background-color: #ebdcb9;
-  border: 1px solid rgba(110, 86, 67, 0.25);
-  border-radius: 4px;
-  padding: 1px 3px;
-  height: 18px;
-  font-family: 'Architects Daughter', cursive;
-  font-size: 10px;
-  font-weight: 700;
-  color: #3e2715;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  z-index: 2;
 }
 
-.card-badge-hud.spirit {
+.terrain-badge-icon .svg-icon {
+  width: 9px;
+  height: 9px;
+}
+
+.svg-icon {
+  fill: currentColor;
+}
+
+/* Right Side: Card box cell */
+.card-cell-hud {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Stylized cardboard box without icon prefixes */
+.card-box-hud {
+  width: 28px;
+  height: 24px;
+  background-color: #ebdcb9;
+  border: 1px solid rgba(110, 86, 67, 0.35);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Architects Daughter', cursive;
+  font-size: 11px;
+  font-weight: 700;
+  color: #3e2715;
+  box-shadow: 0 1px 3px rgba(62, 39, 21, 0.08);
+}
+
+/* Spirit completed styling */
+.card-cell-hud.spirit .card-box-hud {
   background-color: #e8d0f5;
   border-color: #b388ff;
   color: #4a148c;
 }
 
-.card-score-num {
-  margin-left: 1px;
+/* Overlay badge icon for spirits */
+.card-badge-icon-hud {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  background-color: #faf6ee;
+  border: 1px solid rgba(110, 86, 67, 0.35);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  z-index: 2;
+}
+
+.card-badge-icon-hud .svg-icon {
+  width: 9px;
+  height: 9px;
+}
+
+/* Spacers for row alignment alignment */
+.terrain-cell-hud.spacer,
+.card-cell-hud.spacer {
+  width: 34px;
+  height: 34px;
+  visibility: hidden;
 }
 
 /* Settings Drawer */
@@ -279,15 +335,17 @@
   cursor: pointer;
 }
 
-/* Custom Styled Range Input */
+/* Highly visible Custom Range Slider styling */
 .settings-row input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  background: #ebdcb9;
-  height: 4px;
-  border-radius: 2px;
+  background: #a69173; /* Fills the track line with dark parchment brown */
+  border: 1px solid #8b7454;
+  height: 5px;
+  border-radius: 3px;
   outline: none;
   width: 75px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
 }
 
 .settings-row input[type="range"]::-webkit-slider-thumb {
@@ -296,20 +354,23 @@
   background: #6e5643;
   width: 10px;
   height: 10px;
+  border: 1px solid #3e2715;
   border-radius: 50%;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
 
 .settings-row input[type="range"]::-moz-range-thumb {
   background: #6e5643;
   width: 10px;
   height: 10px;
-  border: none;
+  border: 1px solid #3e2715;
   border-radius: 50%;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
 
-/* Drag Handle / Resizer */
+/* Resizer handle */
 .harmonies-hud-resizer {
   position: absolute;
   right: 0;
@@ -326,7 +387,6 @@
   display: none !important;
 }
 
-/* Utility classes */
 .hidden {
   display: none !important;
 }

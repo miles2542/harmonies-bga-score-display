@@ -4,6 +4,52 @@ const ROOT_ID = "harmonies-score-root";
 const SETTINGS_KEY_GRANULARITY = "harmonies-score-granularity";
 const SETTINGS_KEY_OPACITY = "harmonies-score-opacity";
 const SETTINGS_KEY_BOARDSIDE = "harmonies-score-boardside";
+const SETTINGS_KEY_SCALE = "harmonies-score-scale";
+
+let baseWidth = 272;
+let baseHeight = 280;
+
+/**
+ * Recalculates base dimensions of the HUD and applies the current scale transform.
+ * @param {HTMLElement} root
+ */
+function refreshDimensions(root) {
+  if (!root) return;
+  if (root.classList.contains("hud-collapsed")) {
+    root.style.transform = "";
+    root.style.width = "";
+    root.style.height = "";
+    return;
+  }
+
+  // 1. Temporarily clear transform and dimensions to let it layout naturally
+  root.style.transform = "none";
+  root.style.width = "auto";
+  root.style.height = "auto";
+
+  // Also clear any legacy styles on body
+  const body = root.querySelector(".harmonies-hud-body");
+  if (body) {
+    body.style.transform = "none";
+    body.style.width = "auto";
+  }
+
+  // Let browser layout, then measure
+  baseWidth = root.offsetWidth;
+  baseHeight = root.offsetHeight;
+
+  // 2. Lock in natural sizes
+  root.style.width = `${baseWidth}px`;
+  root.style.height = `${baseHeight}px`;
+
+  // Apply scale
+  const savedScale = localStorage.getItem(SETTINGS_KEY_SCALE);
+  let s = savedScale ? parseFloat(savedScale) : 1.0;
+  s = Math.max(0.4, Math.min(2.5, s));
+
+  root.style.transform = `scale(${s})`;
+  root.style.transformOrigin = "top left";
+}
 
 /**
  * Creates the overlay HUD panel.
@@ -20,10 +66,9 @@ export function createOverlay() {
   root.className = "harmonies-hud-container";
   root.innerHTML = `
     <div class="harmonies-hud-header">
-      <span class="harmonies-hud-title">Scores</span>
       <div class="harmonies-hud-actions">
-        <button type="button" class="hud-action-btn" id="hud-settings-toggle" title="Settings">⚙️</button>
-        <button type="button" class="hud-action-btn" id="hud-collapse-toggle" title="Minimize">—</button>
+        <button type="button" class="hud-action-btn" id="hud-settings-toggle" title="Settings">${SVG_ICONS.settings}</button>
+        <button type="button" class="hud-action-btn" id="hud-collapse-toggle" title="Minimize">${SVG_ICONS.minimize}</button>
       </div>
     </div>
     
@@ -73,11 +118,6 @@ export function createOverlay() {
     root.style.top = "60px";
   }
 
-  const savedWidth = localStorage.getItem("harmonies-hud-width");
-  const savedHeight = localStorage.getItem("harmonies-hud-height");
-  if (savedWidth) root.style.width = `${savedWidth}px`;
-  if (savedHeight) root.style.height = `${savedHeight}px`;
-
   // Bind dragging (draggable header)
   const header = root.querySelector(".harmonies-hud-header");
   let isDragging = false;
@@ -98,18 +138,14 @@ export function createOverlay() {
     e.preventDefault();
   });
 
-  // Resizing
+  // Resizing with Proportional Scaling
   const resizer = root.querySelector("#hud-resizer");
   let isResizing = false;
-  let startW = 0, startH = 0;
 
   resizer.addEventListener("mousedown", (e) => {
     isResizing = true;
-    startX = e.clientX;
-    startY = e.clientY;
     const rect = root.getBoundingClientRect();
-    startW = rect.width;
-    startH = rect.height;
+    initialLeft = rect.left;
     e.preventDefault();
     e.stopPropagation();
   });
@@ -126,14 +162,13 @@ export function createOverlay() {
       localStorage.setItem("harmonies-hud-y", String(finalTop));
     }
     if (isResizing) {
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      const finalW = Math.max(180, startW + dx);
-      const finalH = Math.max(80, startH + dy);
-      root.style.width = `${finalW}px`;
-      root.style.height = `${finalH}px`;
-      localStorage.setItem("harmonies-hud-width", String(finalW));
-      localStorage.setItem("harmonies-hud-height", String(finalH));
+      const visualWidth = Math.max(80, e.clientX - initialLeft);
+      let s = visualWidth / baseWidth;
+      s = Math.max(0.4, Math.min(2.5, s));
+      
+      root.style.transform = `scale(${s})`;
+      root.style.transformOrigin = "top left";
+      localStorage.setItem(SETTINGS_KEY_SCALE, String(s));
     }
   });
 
@@ -147,13 +182,15 @@ export function createOverlay() {
   const settingsDrawer = root.querySelector("#hud-settings-drawer");
   settingsToggle.addEventListener("click", () => {
     settingsDrawer.classList.toggle("hidden");
+    refreshDimensions(root);
   });
 
   // Minimize Toggle
   const collapseToggle = root.querySelector("#hud-collapse-toggle");
   collapseToggle.addEventListener("click", () => {
     root.classList.toggle("hud-collapsed");
-    collapseToggle.textContent = root.classList.contains("hud-collapsed") ? "＋" : "—";
+    collapseToggle.innerHTML = root.classList.contains("hud-collapsed") ? SVG_ICONS.maximize : SVG_ICONS.minimize;
+    refreshDimensions(root);
   });
 
   // Settings elements handlers
@@ -187,7 +224,6 @@ export function createOverlay() {
 
   // Global listener to re-evaluate scoring when options change
   window.addEventListener("harmonies-hud-settings-changed", () => {
-    // Dispatch message to content script to recalculate immediately
     window.dispatchEvent(new CustomEvent("harmonies-score-recalculate"));
   });
 
@@ -198,12 +234,8 @@ export function createOverlay() {
       const listContainer = root.querySelector("#hud-players-list");
       listContainer.innerHTML = "";
 
-      // Adapt column widths dynamically based on number of players to remain compact
-      if (results.length > 2) {
-        listContainer.style.flexDirection = "column";
-      } else {
-        listContainer.style.flexDirection = "row";
-      }
+      // Horizontal layout for proportional scaling support
+      listContainer.style.flexDirection = "row";
 
       results.forEach(player => {
         const bd = player.breakdown;
@@ -211,7 +243,7 @@ export function createOverlay() {
         playerDiv.className = `player-card-hud ${granularity}`;
 
         // Find player color from BGA DOM
-        let nameColor = "#3e2715"; // default ink
+        let nameColor = "#3e2715";
         const nameNodes = Array.from(document.querySelectorAll(".player-name a, [id^='player_name_'] a, [id^='player-name-']"));
         for (const n of nameNodes) {
           if (n.textContent.trim().toLowerCase() === player.name.toLowerCase() && n.style.color) {
@@ -220,7 +252,7 @@ export function createOverlay() {
           }
         }
 
-        // Header Row
+        // Header Row (Name + Grand Total)
         const header = document.createElement("div");
         header.className = "player-header-hud";
 
@@ -230,7 +262,6 @@ export function createOverlay() {
         nameSpan.style.color = nameColor;
         header.appendChild(nameSpan);
 
-        // Grand Total Score (large hierarchy)
         const totalSpan = document.createElement("span");
         totalSpan.className = "player-total-hud";
         totalSpan.textContent = String(bd.total);
@@ -238,24 +269,25 @@ export function createOverlay() {
 
         playerDiv.appendChild(header);
 
-        // Summary Row (Terrain vs Cards) - Medium hierarchy
+        // Summary Row (Terrain vs Cards totals)
+        const terrTotal = bd.trees + bd.mountains + bd.fields + bd.buildings + bd.water;
+        const cardTotal = bd.animals + bd.spirits;
+        
         if (granularity === "summary" || granularity === "full") {
-          const terrTotal = bd.trees + bd.mountains + bd.fields + bd.buildings + bd.water;
           const summaryRow = document.createElement("div");
           summaryRow.className = "player-summary-row";
           summaryRow.innerHTML = `
-            <span>T <strong>${terrTotal}</strong></span>
-            <span>C <strong>${bd.animals + bd.spirits}</strong></span>
+            <span class="summary-item-hud terr">T <strong>${terrTotal}</strong></span>
+            <span class="summary-item-hud card">C <strong>${cardTotal}</strong></span>
           `;
           playerDiv.appendChild(summaryRow);
         }
 
-        // Full Detailed Grid - Smallest hierarchy
+        // Aligned 2-Column layout under granularity full
         if (granularity === "full") {
           const detailGrid = document.createElement("div");
           detailGrid.className = "player-detail-grid";
 
-          // Terrains Splatter badging
           const terrains = [
             { key: "tree", val: bd.trees, bg: "var(--color-tree-bg)", text: "var(--color-tree-text)" },
             { key: "mountain", val: bd.mountains, bg: "var(--color-mountain-bg)", text: "var(--color-mountain-text)" },
@@ -264,48 +296,63 @@ export function createOverlay() {
             { key: "water", val: bd.water, bg: "var(--color-water-bg)", text: "var(--color-water-text)" }
           ];
 
-          terrains.forEach(t => {
-            const row = document.createElement("div");
-            row.className = "detail-row-hud";
-            row.innerHTML = `
-              <div class="icon-label-hud">
-                ${SVG_ICONS[t.key]}
-              </div>
-              <div class="blob-badge-hud" style="background-color: ${t.bg}; color: ${t.text};">
-                ${t.val}
-              </div>
-            `;
-            detailGrid.appendChild(row);
-          });
-          playerDiv.appendChild(detailGrid);
-
-          // Card score bubbles (skip 0 point cards, list completed spirits first)
-          const cardsContainer = document.createElement("div");
-          cardsContainer.className = "player-cards-bubbles";
-
-          // Read actual card list and filter out 0 points
+          // Filter out 0 points and sort spirit cards first
           const cardList = (bd.cardScores || []).filter(c => c.score > 0);
-          
-          // Sort: Spirits first
           cardList.sort((a, b) => (b.isSpirit ? 1 : 0) - (a.isSpirit ? 1 : 0));
 
-          cardList.forEach(c => {
-            const cardBadge = document.createElement("div");
-            cardBadge.className = `card-badge-hud ${c.isSpirit ? "spirit" : "animal"}`;
-            cardBadge.innerHTML = `
-              ${SVG_ICONS[c.isSpirit ? "spirit" : "card"]}
-              <span class="card-score-num">${c.score}</span>
-            `;
-            cardsContainer.appendChild(cardBadge);
-          });
+          // Align row-by-row
+          const maxRows = Math.max(5, cardList.length);
+          for (let i = 0; i < maxRows; i++) {
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "player-row-item-hud";
 
-          if (cardList.length > 0) {
-            playerDiv.appendChild(cardsContainer);
+            // Left Side: Terrain Splatter cell
+            let terrainCellHtml = "";
+            if (i < 5) {
+              const t = terrains[i];
+              terrainCellHtml = `
+                <div class="terrain-cell-hud">
+                  <div class="terrain-badge-icon" style="color: ${t.text};">${SVG_ICONS[t.key]}</div>
+                  <div class="terrain-splatter-hud" style="background-color: ${t.bg}; color: ${t.text};">${t.val}</div>
+                </div>
+              `;
+            } else {
+              terrainCellHtml = `<div class="terrain-cell-hud spacer"></div>`;
+            }
+
+            // Right Side: Card box cell
+            let cardCellHtml = "";
+            if (i < cardList.length) {
+              const c = cardList[i];
+              if (c.isSpirit) {
+                cardCellHtml = `
+                  <div class="card-cell-hud spirit">
+                    <div class="card-badge-icon-hud" style="color: #4a148c;">${SVG_ICONS.spirit}</div>
+                    <div class="card-box-hud">${c.score}</div>
+                  </div>
+                `;
+              } else {
+                cardCellHtml = `
+                  <div class="card-cell-hud">
+                    <div class="card-box-hud">${c.score}</div>
+                  </div>
+                `;
+              }
+            } else {
+              cardCellHtml = `<div class="card-cell-hud spacer"></div>`;
+            }
+
+            rowDiv.innerHTML = terrainCellHtml + cardCellHtml;
+            detailGrid.appendChild(rowDiv);
           }
+
+          playerDiv.appendChild(detailGrid);
         }
 
         listContainer.appendChild(playerDiv);
       });
+
+      refreshDimensions(root);
     }
   };
 }

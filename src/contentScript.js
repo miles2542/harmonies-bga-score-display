@@ -19,6 +19,8 @@ import { createOverlay } from "./overlay.js";
   let debounceTimeout = null;
   /** @type {any} */
   let overlay = null;
+  /** @type {any[]|null} */
+  let lastValidResults = null;
 
   /**
    * Safe injection of the page bridge.
@@ -63,6 +65,15 @@ import { createOverlay } from "./overlay.js";
       // 1. Run the DOM-first state parser
       const parsedState = parseGameState(gamedatas);
       
+      // Verify if player boards were parsed from the DOM
+      const hasBoards = parsedState.players.some(player => player.cells.length > 0);
+
+      // If BGA has hidden the boards (e.g. game ended results tab) and we have cache, keep showing last scores
+      if (!hasBoards && lastValidResults) {
+        overlay.updateScores(lastValidResults);
+        return;
+      }
+
       // 2. Fetch Board Side override from settings
       const sideSetting = localStorage.getItem("harmonies-score-boardside") || "auto";
       const finalSide = sideSetting === "auto" ? parsedState.boardSide : /** @type {any} */ (sideSetting);
@@ -76,6 +87,11 @@ import { createOverlay } from "./overlay.js";
           breakdown
         };
       });
+
+      // Cache the results if boards are active
+      if (hasBoards) {
+        lastValidResults = results;
+      }
 
       // 4. Update the HUD overlay UI
       overlay.updateScores(results);
