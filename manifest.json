@@ -1,27 +1,41 @@
 {
   "manifest_version": 3,
-  "name": "Harmonies Score Display",
-  "version": "0.1.0",
+  "name": "Harmonies Live Score",
+  "version": "0.2.3",
   "description": "Real-time points calculator & display panel for BGA Harmonies.",
   "content_scripts": [
     {
-      "matches": ["https://boardgamearena.com/*", "https://*.boardgamearena.com/*"],
-      "js": ["dist/contentScript.js"],
-      "css": ["src/styles.css"],
+      "matches": [
+        "https://boardgamearena.com/*/harmonies*",
+        "https://*.boardgamearena.com/*/harmonies*"
+      ],
+      "js": [
+        "dist/contentScript.js"
+      ],
+      "css": [
+        "src/styles.css"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["dist/pageBridge.js"],
-      "matches": ["https://boardgamearena.com/*", "https://*.boardgamearena.com/*"]
+      "resources": [
+        "dist/pageBridge.js"
+      ],
+      "matches": [
+        "https://boardgamearena.com/*/harmonies*",
+        "https://*.boardgamearena.com/*/harmonies*"
+      ]
     }
   ],
   "browser_specific_settings": {
     "gecko": {
       "id": "harmonies-bga-score-display@local",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   }

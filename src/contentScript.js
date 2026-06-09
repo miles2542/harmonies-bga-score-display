@@ -8,6 +8,12 @@ import { createOverlay } from "./overlay.js";
  */
 
 (function harmoniesContentScript() {
+  // Guard: Run only on active table / spectate pages
+  const urlParams = new URLSearchParams(window.location.search);
+  if (!urlParams.has("table")) {
+    return;
+  }
+
   const EVENT_TYPE = "HARMONIES_BGA_STATE";
   const SCRIPT_ID = "harmonies-score-page-bridge";
 
@@ -64,7 +70,7 @@ import { createOverlay } from "./overlay.js";
     try {
       // 1. Run the DOM-first state parser
       const parsedState = parseGameState(gamedatas);
-      
+
       // Verify if player boards were parsed from the DOM
       const hasBoards = parsedState.players.some(player => player.cells.length > 0);
 
@@ -164,7 +170,7 @@ import { createOverlay } from "./overlay.js";
     if (event.source !== window || event.data?.type !== EVENT_TYPE) {
       return;
     }
-    
+
     const firstPayload = !latestPayload;
     latestPayload = event.data.payload;
 
@@ -172,7 +178,7 @@ import { createOverlay } from "./overlay.js";
       console.log("[HarmoniesScore] Extension backend active and initialized.");
       setupDomObserver();
     }
-    
+
     triggerCalculation();
   });
 
