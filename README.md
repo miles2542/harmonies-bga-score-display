@@ -1,6 +1,14 @@
 # Harmonies Live Score Display
 
-A standalone Firefox extension to show a live scoring HUD overlay for Harmonies on Board Game Arena (BGA).
+![Demo screenshot with score panel in active match](assets/active_match_with_score_panel.png)
+*Note: Panel in demo enlarged intentionally for demo purpose, can configure so it's not obtrusive.*
+
+A standalone Firefox extension to show a live scoring HUD overlay for Harmonies on Board Game Arena (BGA). You can:
+- Resize the score panel
+- Move the panel around as you wish
+- Change the opacity of the panel so it's fully opaque or very transparent
+- Customize score granularity (can choose to display full score breakdown, or just the total)
+- Minimize and expand at will
 
 Born out of annoyance because BGA doesn't show your live score breakdown during the game. 
 
@@ -12,8 +20,9 @@ This is a child component extracted from a larger Harmonies game bot project. Mo
 3. Enjoy the real-time scoring grid.
 
 ## Development
-Run:
+Modify as needed, then run:
 ```bash
 pnpm install
 pnpm run build
 ```
+Then install for personal use or sign/publish to stores and bam!
